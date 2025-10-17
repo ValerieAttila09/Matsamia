@@ -2,7 +2,6 @@
 require("dotenv").config()
 const express = require("express")
 const path = require("path")
-const bodyParser = require("body-parser")
 const cookieParser = require("cookie-parser")
 const jwt = require("jsonwebtoken")
 const multer = require("multer")
@@ -126,8 +125,8 @@ if (process.env.BOT_TOKEN && process.env.BOT_ADMIN_ID) {
 app.set("view engine", "ejs")
 app.set("views", path.join(__dirname, "views"))
 app.use(cors())
-app.use(bodyParser.urlencoded({ extended: true }))
-app.use(bodyParser.json())
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
 app.use(cookieParser())
 app.use(express.static(path.join(__dirname, "public")))
 
@@ -153,7 +152,6 @@ const upload = multer({ storage })
 const readPhotos = async () => fs.readJSON(PHOTOS_FILE)
 const writePhotos = async (d) => fs.writeJSON(PHOTOS_FILE, d, { spaces: 2 })
 
-const adminUser = { username: "matsam14", password: "matsam14laren" }
 const verifyToken = (req, res, next) => {
   const token = req.cookies.jwt
   if (!token) return res.redirect(`/${ADMIN_PATH}/login`)
@@ -171,20 +169,35 @@ const verifyToken = (req, res, next) => {
 
 // Public
 app.get("/mts14", async (_, res) => {
-  const photos = await readPhotos()
-  res.render("mts14/index", { latest: photos.slice(0, 6) })
+  try {
+    const photos = await readPhotos()
+    res.render("mts14/index", { latest: photos.slice(0, 6) })
+  } catch (err) {
+    console.error("[FS ERROR]", err)
+    res.status(500).send("Terjadi kesalahan saat memuat data.")
+  }
 })
 
 app.get("/mts14/kegiatan", async (_, res) => {
-  const photos = await readPhotos()
-  res.render("mts14/kegiatan", { activities: photos })
+  try {
+    const photos = await readPhotos()
+    res.render("mts14/kegiatan", { activities: photos })
+  } catch (err) {
+    console.error("[FS ERROR]", err)
+    res.status(500).send("Terjadi kesalahan saat memuat data.")
+  }
 })
 
 app.get("/mts14/kegiatan/:id", async (req, res) => {
-  const photos = await readPhotos()
-  const item = photos.find((p) => p.id === req.params.id)
-  if (!item) return res.status(404).send("Not found")
-  res.render("mts14/kegiatan_detail", { item })
+  try {
+    const photos = await readPhotos()
+    const item = photos.find((p) => p.id === req.params.id)
+    if (!item) return res.status(404).send("Not found")
+    res.render("mts14/kegiatan_detail", { item })
+  } catch (err) {
+    console.error("[FS ERROR]", err)
+    res.status(500).send("Terjadi kesalahan saat memuat data.")
+  }
 })
 
 app.get("/mts14/about", (_, res) => res.render("mts14/about"))
@@ -222,36 +235,58 @@ app.get(`/${ADMIN_PATH}/login`, (req, res) => res.render("login", { error: null,
 
 app.post(`/${ADMIN_PATH}/login`, (req, res) => {
   const { username, password } = req.body
-  if (username !== adminUser.username || password !== adminUser.password)
+  const adminUser = process.env.ADMIN_USER || "admin"
+  const adminPass = process.env.ADMIN_PASS || "password"
+
+  if (username !== adminUser || password !== adminPass) {
     return res.render("login", { error: "Username atau password salah", adminPath: ADMIN_PATH })
+  }
+
   const token = jwt.sign({ username }, SECRET_KEY, { expiresIn: "1h" })
-  res.cookie("jwt", token, { httpOnly: true, secure: false, maxAge: 3600000 })
+  const isProduction = process.env.NODE_ENV === "production"
+  res.cookie("jwt", token, { httpOnly: true, secure: isProduction, maxAge: 3600000 })
   res.redirect(`/${ADMIN_PATH}/dashboard`)
 })
 
 app.get(`/${ADMIN_PATH}/dashboard`, verifyToken, async (req, res) => {
-  const photos = await readPhotos()
-  res.render("dashboard", { username: req.user.username, adminPath: ADMIN_PATH, photos })
+  try {
+    const photos = await readPhotos()
+    res.render("dashboard", { username: req.user.username, adminPath: ADMIN_PATH, photos })
+  } catch (err) {
+    console.error("[FS ERROR]", err)
+    res.status(500).send("Terjadi kesalahan saat memuat data admin.")
+  }
 })
 
 app.post(`/${ADMIN_PATH}/photos`, verifyToken, upload.single("photo"), async (req, res) => {
-  const { title, summary, content, date } = req.body
-  const photos = await readPhotos()
-  const id = Date.now().toString(36)
-  photos.unshift({
-    id,
-    title,
-    summary,
-    content,
-    date: date || new Date().toISOString(),
-    photo: req.file ? `/uploads/${req.file.filename}` : null,
-  })
-  await writePhotos(photos)
-  res.redirect(`/${ADMIN_PATH}/dashboard`)
+  try {
+    const { title, summary, content, date } = req.body
+    const photos = await readPhotos()
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+    photos.unshift({
+      id,
+      title,
+      summary,
+      content,
+      date: date || new Date().toISOString(),
+      photo: req.file ? `/uploads/${req.file.filename}` : null,
+    })
+    await writePhotos(photos)
+    res.redirect(`/${ADMIN_PATH}/dashboard`)
+  } catch (err) {
+    console.error("[FS ERROR]", err)
+    // Sebaiknya render halaman error di sini
+    res.status(500).send("Gagal menyimpan data foto.")
+  }
 })
 
 // Default route
 app.get("/", (_, res) => res.redirect("/mts14"))
+
+// 404 Handler
+app.use((req, res, next) => {
+  res.status(404).send("Maaf, halaman tidak ditemukan.")
+})
 
 // === START SERVER ===
 app.listen(PORT, () => {
