@@ -31,8 +31,8 @@ Selamat datang di repositori kode untuk website MTs 14. Proyek ini adalah aplika
 
 1.  **Kloning Repositori**
     ```bash
-    git clone https://github.com/nama-pengguna-anda/nama-repo-anda.git
-    cd nama-repo-anda
+    git clone https://github.com/IHX-TAXz/Matsamia.git
+    cd Matsamia
     ```
 
 2.  **Instal Dependensi**
