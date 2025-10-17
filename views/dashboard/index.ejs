@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Admin - MTs 14</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+  <style>
+    body {font-family:'Poppins',sans-serif;background:#f5f7fb;margin:0;}
+    header {background:#1e88e5;color:#fff;padding:16px;text-align:center;font-size:1.3rem;}
+    .container {max-width:1100px;margin:40px auto;padding:20px;}
+    .btn {background:#1e88e5;color:#fff;padding:10px 16px;border:none;border-radius:8px;text-decoration:none;}
+    .btn:hover {background:#1669bb;}
+    table {width:100%;border-collapse:collapse;margin-top:20px;background:#fff;border-radius:12px;overflow:hidden;}
+    th,td {padding:12px;text-align:left;border-bottom:1px solid #eee;}
+    th {background:#e3f2fd;}
+    img {width:80px;border-radius:6px;}
+    a.delete {color:red;text-decoration:none;}
+  </style>
+</head>
+<body>
+  <header data-aos="fade-down">📋 Dashboard Admin MTs 14</header>
+
+  <div class="container" data-aos="fade-up">
+    <a href="/admin/add" class="btn">+ Tambah Kegiatan</a>
+    <table>
+      <tr><th>Foto</th><th>Judul</th><th>Deskripsi</th><th>Aksi</th></tr>
+      <% activities.forEach(a => { %>
+        <tr>
+          <td><% if (a.photo) { %><img src="<%= a.photo %>"><% } %></td>
+          <td><%= a.title %></td>
+          <td><%= a.description %></td>
+          <td>
+            <a href="/admin/edit/<%= a.id %>" class="btn">Edit</a>
+            <a href="/admin/delete/<%= a.id %>" class="delete" onclick="return confirm('Hapus kegiatan ini?')">Hapus</a>
+          </td>
+        </tr>
+      <% }) %>
+    </table>
+  </div>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>AOS.init({duration:800,once:true});</script>
+</body>
+</html>

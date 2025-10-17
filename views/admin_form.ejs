@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title><%= photo ? 'Edit' : 'Tambah' %> Kegiatan</title>
+  <link rel="stylesheet" href="/css/admin.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+  <div class="admin-top">
+    <h2><%= photo ? 'Edit' : 'Tambah' %> Kegiatan</h2>
+    <div><a href="/<%= adminPath %>/photos">Kembali</a> • <a href="/<%= adminPath %>/logout">Logout</a></div>
+  </div>
+
+  <main style="max-width:800px; margin:20px auto; padding:0 18px;">
+    <% if (error) { %><p class="error"><%= error %></p><% } %>
+
+    <form action="<%= photo ? '/' + adminPath + '/photos/' + photo.id : '/' + adminPath + '/photos' %>" method="POST" enctype="multipart/form-data">
+      <label>Judul</label>
+      <input name="title" required value="<%= photo ? photo.title : '' %>"/>
+      <label>Ringkasan</label>
+      <input name="summary" required value="<%= photo ? photo.summary : '' %>"/>
+      <label>Konten</label>
+      <textarea name="content" rows="6"><%= photo ? photo.content : '' %></textarea>
+      <label>Tanggal (opsional)</label>
+      <input type="datetime-local" name="date" value="<%= photo ? new Date(photo.date).toISOString().slice(0,16) : '' %>"/>
+      <label>Foto (jpg/png, max 5MB)</label>
+      <input type="file" name="photo" accept="image/*" id="photoInput"/>
+      <div id="previewArea">
+        <% if (photo && photo.photo) { %>
+          <p>Foto saat ini:</p>
+          <img src="<%= photo.photo %>" style="width:260px; border-radius:8px; object-fit:cover"/>
+        <% } %>
+      </div>
+      <p>
+        <button class="btn" type="submit"><%= photo ? 'Update' : 'Tambah' %></button>
+      </p>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: #f5f6fa;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .admin-top {
+      background: linear-gradient(135deg, #4e54c8, #8f94fb);
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      animation: fadeDown 0.6s ease;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .admin-top a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      margin-left: 10px;
+      transition: opacity 0.2s;
+    }
+
+    .admin-top a:hover {
+      opacity: 0.8;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0 20px;
+      animation: fadeUp 0.6s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 25px;
+      margin-bottom: 20px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: #4e54c8;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, #4e54c8, #8f94fb);
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      color: #777;
+      font-size: 14px;
+    }
+
+    .fade {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.6s ease;
+    }
+    .fade.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-top">
+    <h2>Admin Dashboard</h2>
+    <div>
+      <a href="/<%= adminPath %>/photos">Kelola Kegiatan</a> •
+      <a href="/<%= adminPath %>/logout">Logout</a>
+    </div>
+  </div>
+
+  <main>
+    <div class="card fade">
+      <h3>Ringkasan</h3>
+      <p>Selamat datang, <strong><%= username %></strong></p>
+      <p>Jumlah kegiatan: <strong><%= photos.length %></strong></p>
+      <a href="/<%= adminPath %>/photos/new" class="btn">Lihat Daftar Kegiatan</a>
+    </div>
+
+    <div class="card fade">
+      <h3>Aktivitas Terbaru</h3>
+      <% if (photos.length > 0) { %>
+        <ul>
+          <% photos.slice(0, 5).forEach(p => { %>
+            <li><strong><%= p.title %></strong> — <%= new Date(p.date).toLocaleDateString("id-ID") %></li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <p>Belum ada kegiatan yang ditambahkan.</p>
+      <% } %>
+    </div>
+  </main>
+
+  <footer>
+    &copy; <%= new Date().getFullYear() %> Sistem Admin MTs. Semua hak dilindungi.
+  </footer>
+
+  <script>
+    // Efek animasi saat scroll
+    const elements = document.querySelectorAll('.fade');
+    const showOnScroll = () => {
+      const triggerBottom = window.innerHeight * 0.9;
+      elements.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < triggerBottom) el.classList.add('visible');
+      });
+    };
+    window.addEventListener('scroll', showOnScroll);
+    showOnScroll();
+  </script>
+</body>
+</html>
