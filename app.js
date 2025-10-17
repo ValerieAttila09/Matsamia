@@ -14,7 +14,7 @@ const { Telegraf } = require("telegraf")
 const app = express()
 const PORT = process.env.PORT || 3000
 const SECRET_KEY = process.env.SECRET_KEY || "change_this_secret_in_prod"
-const ADMIN_PATH = process.env.ADMIN_PATH || "super-secret-admin-login"
+const ADMIN_PATH = process.env.ADMIN_PATH || "admin-panel"
 const DATA_DIR = path.join(__dirname, "data")
 const PHOTOS_FILE = path.join(DATA_DIR, "photos.json")
 const SYS_FILE = path.join(DATA_DIR, "system.json")
@@ -252,6 +252,16 @@ app.get(`/${ADMIN_PATH}/dashboard`, verifyToken, async (req, res) => {
   try {
     const photos = await readPhotos()
     res.render("dashboard", { username: req.user.username, adminPath: ADMIN_PATH, photos })
+  } catch (err) {
+    console.error("[FS ERROR]", err)
+    res.status(500).send("Terjadi kesalahan saat memuat data admin.")
+  }
+})
+
+app.get(`/${ADMIN_PATH}/photos`, verifyToken, async (req, res) => {
+  try {
+    const photos = await readPhotos()
+    res.render("photos", { username: req.user.username, adminPath: ADMIN_PATH, photos })
   } catch (err) {
     console.error("[FS ERROR]", err)
     res.status(500).send("Terjadi kesalahan saat memuat data admin.")
